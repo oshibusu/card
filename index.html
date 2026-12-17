@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Yuto Shibuya — Digital Business Card</title>
+    <script>
+      /* Language follows the viewer's device/browser setting:
+         Japanese when the preferred language is Japanese, English otherwise. */
+      window.__cardLang = (function () {
+        var langs = (navigator.languages && navigator.languages.length)
+          ? navigator.languages : [navigator.language || 'en'];
+        return /^ja/i.test(langs[0] || '') ? 'ja' : 'en';
+      })();
+      document.documentElement.lang = window.__cardLang === 'ja' ? 'ja' : 'en';
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500&family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], a.btn, a.row, .row { min-height: 2.5rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #efecf6;
+        --bg-glow: #fbf9ff;
+        --bg-tint: #ddd2f0;
+        --ink: #1e1832;
+        --card: #1e1139;
+        --card-2: #301b5c;
+        --card-ink: #f5f1fa;
+        --card-sub: #b3a6d8;
+        --card-line: rgba(255,255,255,.14);
+        --accent: #d9b877;
+        --accent-dim: rgba(217,184,119,.28);
+        --btn: #1e1139;
+        --btn-ink: #f5f1fa;
+        --btn-line: rgba(30,24,50,.16);
+        --row: #f8f6fc;
+        --sub: #6e6488;
+        --font-card: "Cormorant Garamond", "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        --font-ui: "Inter", "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0715;
+          --bg-glow: #1e1242;
+          --bg-tint: #150b2c;
+          --ink: #eeeaf7;
+          --card: #211142;
+          --card-2: #341c66;
+          --card-ink: #f5f1fa;
+          --card-sub: #aa9bd6;
+          --card-line: rgba(255,255,255,.13);
+          --accent: #dcbc7d;
+          --accent-dim: rgba(220,188,125,.26);
+          --btn: #eeeaf7;
+          --btn-ink: #211142;
+          --btn-line: rgba(255,255,255,.16);
+          --row: #160d2d;
+          --sub: #9c90b8;
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      html { min-height: 100dvh; }
+      body {
+        font-family: var(--font-ui);
+        font-weight: 400;
+        line-height: 1.4;
+        background:
+          radial-gradient(120% 90% at 50% 0%, var(--bg-glow) 0%, transparent 55%),
+          radial-gradient(90% 65% at 88% 108%, var(--bg-tint) 0%, transparent 62%),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      html:lang(ja) body { line-height: 1.5; }
+      html:lang(en) body { line-height: 1.4; }
+      html:lang(ja) .card { line-height: 1.5; }
+      html:lang(en) .card { line-height: 1.4; }
+      .stage { width: 100%; max-width: 560px; perspective: 1200px; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; justify-content: center; }
+
+      /* ---------- the card ---------- */
+      .card {
+        font-family: var(--font-card);
+        font-weight: 500;
+        font-feature-settings: "palt";
+        line-height: 1.4;
+        position: relative;
+        border-radius: 16px;
+        background: linear-gradient(150deg, var(--card-2) 0%, var(--card) 55%);
+        color: var(--card-ink);
+        padding: 16px 20px 14px;
+        flex: none;
+        box-shadow:
+          inset 0 0 0 1px var(--accent-dim),
+          inset 0 1px 0 rgba(255,255,255,.09),
+          0 30px 60px -18px rgba(18,7,40,.55), 0 4px 14px rgba(18,7,40,.3);
+        transform-style: preserve-3d;
+        will-change: transform;
+        overflow: hidden;
+      }
+      .card::after {
+        content: "";
+        position: absolute; inset: 0;
+        background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.06) 44%, rgba(217,184,119,.10) 52%, transparent 64%);
+        pointer-events: none;
+      }
+      .card { touch-action: pan-y; }
+      .glare {
+        position: absolute; inset: 0; border-radius: inherit;
+        pointer-events: none; opacity: 0; z-index: 2;
+      }
+      .card-top {
+        display: flex; justify-content: space-between; align-items: flex-start;
+        gap: 12px;
+      }
+      .affil {
+        font-size: .78rem; line-height: 1.35; color: var(--card-sub);
+        letter-spacing: .02em; font-weight: 500; margin: 0;
+      }
+      html:lang(ja) .affil { line-height: 1.45; font-size: .76rem; }
+      html:lang(en) .affil { line-height: 1.35; }
+      .affil strong { color: var(--card-ink); font-weight: 600; }
+      .nfc-mark {
+        flex: none; width: 32px; height: 32px; border-radius: 50%;
+        border: 1px solid var(--card-line);
+        display: grid; place-items: center; color: var(--accent);
+      }
+      .nfc-mark svg { width: 16px; height: 16px; }
+      .name-block { margin-top: 14px; }
+      .name-ja {
+        font-size: clamp(1.95rem, 8.2vw, 2.45rem);
+        font-weight: 600; letter-spacing: .08em; line-height: 1.15; margin: 0;
+      }
+      html:lang(ja) .name-ja { line-height: 1.2; }
+      html:lang(en) .name-ja { letter-spacing: .04em; }
+      .name-en {
+        font-family: var(--font-card);
+        font-size: .98rem; font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
+        color: var(--accent); margin: 5px 0 0; line-height: 1.3;
+      }
+      html:lang(ja) .name-en { font-size: .95rem; }
+      html:lang(en) .name-en { letter-spacing: .1em; font-size: 1.05rem; }
+      .rule {
+        height: 2px; width: 44px; background: var(--accent);
+        margin: 12px 0 10px; border: 0;
+      }
+      .fields {
+        font-family: var(--font-card);
+        font-size: .96rem; font-weight: 500; letter-spacing: .05em; color: var(--card-ink);
+        line-height: 1.3; margin: 0;
+      }
+      .interest {
+        margin: 7px 0 0; font-size: .82rem; font-weight: 500; color: var(--card-sub);
+        letter-spacing: .04em; line-height: 1.35;
+      }
+      html:lang(ja) .interest { line-height: 1.45; font-size: .80rem; }
+      .interest span { color: var(--card-ink); font-weight: 600; }
+
+      /* ---------- actions: SNS / contact list (Gothic + Inter) ---------- */
+      .actions { margin-top: 10px; font-family: var(--font-ui); font-weight: 400; line-height: 1.35; flex: none; }
+      html:lang(ja) .actions { line-height: 1.45; }
+      html:lang(en) .actions { line-height: 1.35; }
+      .rows { display: grid; gap: 6px; }
+      .row {
+        display: flex; align-items: center; gap: 10px;
+        text-decoration: none; color: var(--ink);
+        border: 1px solid var(--btn-line); border-radius: 10px;
+        padding: 6px 12px; background: var(--row);
+        transition: border-color .15s ease, background .15s ease;
+        min-height: 44px;
+      }
+      a.row:hover { border-color: var(--accent); }
+      .row .ic {
+        flex: none; width: 36px; height: 36px; border-radius: 9px;
+        background: var(--btn); color: var(--btn-ink);
+        display: grid; place-items: center;
+      }
+      .row .ic svg { width: 21px; height: 21px; }
+      .row .lab { font-size: .62rem; font-weight: 500; letter-spacing: .14em; color: var(--sub); font-family: var(--font-ui); line-height: 1.1; display: inline-block; }
+      .row .val { font-size: .90rem; font-weight: 500; letter-spacing: .01em; margin-top: 0; word-break: break-all; font-family: var(--font-ui); line-height: 1.25; display: inline-block; }
+      html:lang(ja) .row .val { line-height: 1.3; }
+      .row .chev { margin-left: auto; color: var(--sub); flex: none; font-size: 1rem; line-height: 1; }
+      @media (min-width: 640px) {
+        body { padding: 14px 18px; }
+        .card { padding: 20px 26px 18px; }
+        .name-ja { font-size: clamp(2.1rem, 4.5vw, 2.6rem); }
+        .rows { grid-template-columns: 1fr 1fr; gap: 7px; }
+        .row.wide { grid-column: 1 / -1; }
+        .row { padding: 7px 14px; min-height: 46px; }
+      }
+      /* Very short phones: squeeze a touch more so nothing scrolls */
+      @media (max-height: 700px) {
+        body { padding-top: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+        .card { padding: 12px 16px 11px; border-radius: 14px; }
+        .name-block { margin-top: 10px; }
+        .name-ja { font-size: clamp(1.75rem, 7.5vw, 2.15rem); }
+        .name-en { font-size: .88rem; margin-top: 3px; }
+        .rule { margin: 9px 0 8px; }
+        .fields { font-size: .90rem; }
+        .interest { margin-top: 5px; font-size: .78rem; }
+        .affil { font-size: .72rem; }
+        .nfc-mark { width: 28px; height: 28px; }
+        .actions { margin-top: 8px; }
+        .rows { gap: 5px; }
+        .row { min-height: 40px; padding: 5px 10px; border-radius: 9px; }
+        .row .ic { width: 31px; height: 31px; }
+        .row .ic svg { width: 18px; height: 18px; }
+        .row .val { font-size: .86rem; }
+      }
+      @media (max-height: 620px) {
+        .card { padding: 10px 14px 9px; }
+        .name-ja { font-size: 1.6rem; }
+        .affil { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .row { min-height: 36px; padding: 4px 10px; }
+        .rows { gap: 4px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card { transform: none !important; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <section class="card" id="card" aria-label="Business card">
+        <div class="card-top">
+          <p class="affil">
+            <strong data-ja="東京大学大学院 学際情報学府 石黒研究室" data-en="Ishiguro Laboratory, Graduate School of Interdisciplinary Information Studies, The University of Tokyo">Ishiguro Laboratory, Graduate School of Interdisciplinary Information Studies, The University of Tokyo</strong>
+          </p>
+          <div class="nfc-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M6.5 8.5a5 5 0 0 1 0 7" opacity=".45"/>
+              <path d="M9.8 6a9.4 9.4 0 0 1 0 12" opacity=".7"/>
+              <path d="M13.2 3.6a13.6 13.6 0 0 1 0 16.8"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="name-block">
+          <h1 class="name-ja" data-ja="澁谷 優人" data-en="Yuto Shibuya">Yuto Shibuya</h1>
+          <p class="name-en" data-ja="Yuto Shibuya" data-en="澁谷 優人">澁谷 優人</p>
+        </div>
+
+        <hr class="rule" />
+
+        <p class="fields">yutoshibuya3@gmail.com</p>
+
+        <p class="interest"><span data-ja="研究テーマ" data-en="Research">Research</span> — <span>HCI</span> ／ <span>Physical AI</span> ／ <span>Robotics</span></p>
+
+        <div class="glare" aria-hidden="true"></div>
+      </section>
+
+      <div class="actions">
+        <div class="rows">
+          <a class="row wide" href="mailto:yutoshibuya3@gmail.com">
+            <span class="ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#EA4335" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+            </span>
+            <span><span class="lab">EMAIL</span><br /><span class="val">yutoshibuya3@gmail.com</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+          <a class="row" href="https://www.linkedin.com/in/yuto-s/" target="_blank" rel="noopener noreferrer">
+            <span class="ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </span>
+            <span><span class="lab">LINKEDIN</span><br /><span class="val">Yuto Shibuya</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+          <a class="row" href="https://www.facebook.com/profile.php?id=100036107089467" target="_blank" rel="noopener noreferrer">
+            <span class="ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#0866FF" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+            </span>
+            <span><span class="lab">FACEBOOK</span><br /><span class="val">Yuto Shibuya</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+          <a class="row" href="https://www.instagram.com/tadanootak" target="_blank" rel="noopener noreferrer">
+            <span class="ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#FF0069" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>
+            </span>
+            <span><span class="lab">INSTAGRAM</span><br /><span class="val">@tadanootak</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+          <a class="row" href="https://line.me/ti/p/NbkXOPDXTA" target="_blank" rel="noopener noreferrer">
+            <span class="ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#00C300" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+            </span>
+            <span><span class="lab">LINE</span><br /><span class="val" data-ja="友だち追加" data-en="Add as a friend">Add as a friend</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+          <a class="row" href="https://github.com/oshibusu" target="_blank" rel="noopener noreferrer">
+            <span class="ic" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+            </span>
+            <span><span class="lab">GITHUB</span><br /><span class="val">oshibusu</span></span>
+            <span class="chev" aria-hidden="true">›</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        /* Apply the viewer's language: Japanese only when the device's
+           preferred language is Japanese; English in every other case. */
+        var lang = window.__cardLang || 'en';
+        var nodes = document.querySelectorAll('[data-ja][data-en]');
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = lang === 'ja' ? nodes[i].getAttribute('data-ja') : nodes[i].getAttribute('data-en');
+        }
+        if (lang === 'ja') {
+          document.title = '澁谷優人 — デジタル名刺';
+          document.getElementById('card').setAttribute('aria-label', '名刺');
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        /* Interactive 3D tilt: follows the mouse on desktop, follows a
+           dragging finger on touch screens. A glare highlight moves with
+           the tilt, and the card eases back flat when the pointer is
+           released. Pointer events are never cancelled, so the contact
+           links on and below the card stay tappable as usual. */
+        var card = document.getElementById('card');
+        var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (calm) return;
+        var glare = card.querySelector('.glare');
+        var raf = null, dragging = false, px = 0, py = 0, resetTimer = null;
+
+        function apply() {
+          raf = null;
+          var r = card.getBoundingClientRect();
+          var x = (px - r.left) / r.width - 0.5;
+          var y = (py - r.top) / r.height - 0.5;
+          x = Math.max(-0.5, Math.min(0.5, x));
+          y = Math.max(-0.5, Math.min(0.5, y));
+          card.style.transform = 'rotateY(' + (x * 14) + 'deg) rotateX(' + (-y * 14) + 'deg)';
+          if (glare) {
+            glare.style.opacity = '1';
+            glare.style.background = 'radial-gradient(circle at ' + ((x + 0.5) * 100) + '% ' + ((y + 0.5) * 100) + '%, rgba(255,255,255,.22), rgba(255,255,255,0) 55%)';
+          }
+        }
+        function schedule(e) {
+          px = e.clientX; py = e.clientY;
+          if (!raf) raf = requestAnimationFrame(apply);
+        }
+        function engage(e) {
+          if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+          card.style.transition = 'none';
+          if (glare) glare.style.transition = 'none';
+          schedule(e);
+        }
+        function reset() {
+          dragging = false;
+          card.style.transition = 'transform .7s cubic-bezier(.2,.8,.25,1)';
+          card.style.transform = '';
+          if (glare) { glare.style.transition = 'opacity .7s ease'; glare.style.opacity = '0'; }
+          resetTimer = setTimeout(function () {
+            card.style.transition = '';
+            if (glare) glare.style.transition = '';
+            resetTimer = null;
+          }, 750);
+        }
+        card.addEventListener('pointerdown', function (e) { dragging = true; engage(e); });
+        card.addEventListener('pointermove', function (e) {
+          if (dragging || e.pointerType === 'mouse') engage(e);
+        });
+        card.addEventListener('pointerup', reset);
+        card.addEventListener('pointercancel', reset);
+        card.addEventListener('pointerleave', function (e) {
+          if (e.pointerType === 'mouse') reset();
+        });
+      })();
+    </script>
+  </body>
+</html>
